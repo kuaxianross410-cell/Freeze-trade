@@ -1,0 +1,51 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local FreezeTradeEvent = ReplicatedStorage:WaitForChild("FreezeTrade")
+
+local player = Players.LocalPlayer
+local screenGui = script.Parent
+local statusLabel = screenGui:WaitForChild("StatusLabel")
+local freezeButton = screenGui:WaitForChild("FreezeButton")
+local unfreezeButton = screenGui:WaitForChild("UnfreezeButton")
+
+local tradePartner = nil
+local function SetTradePartner(partner)
+    if partner and partner:IsA("Player") then
+        tradePartner = partner
+    else
+        warn("Invalid trade partner!")
+    end
+end
+
+FreezeTradeEvent.OnClientEvent:Connect(function(action)
+    if action == "freeze" then
+        statusLabel.Text = "Trade Frozen"
+        statusLabel.BackgroundColor3 = Color3.new(1, 0.2, 0.2)
+        freezeButton.Visible = false
+        unfreezeButton.Visible = true
+    elseif action == "unfreeze" then
+        statusLabel.Text = "Trade Active"
+        statusLabel.BackgroundColor3 = Color3.new(0.2, 1, 0.2)
+        freezeButton.Visible = true
+        unfreezeButton.Visible = false
+    end
+end)
+
+freezeButton.MouseButton1Click:Connect(function()
+    if tradePartner then
+        FreezeTradeEvent:FireServer("requestFreeze", tradePartner)
+    else
+        warn("No trade partner set")
+    end
+end)
+
+unfreezeButton.MouseButton1Click:Connect(function()
+    if tradePartner then
+        FreezeTradeEvent:FireServer("unfreeze", tradePartner)
+    else
+        warn("No trade partner set")
+    end
+end)
+
+-- Example usage:
+-- SetTradePartner(Players:FindFirstChild("OtherPlayerName"))
